@@ -1,0 +1,22 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'spring-boot-app'
+
+    # If Prometheus will run as a container (recommended) and your Spring Boot app runs on the host (localhost),
+    # you normally use 'host.docker.internal:8080' so the container can reach the host on Docker Desktop (Windows/Mac).
+    # On Linux, host.docker.internal may not work; instead run Prometheus container with network_mode: "host" (see docker-compose notes).
+    metrics_path: '/actuator/prometheus'
+    static_configs:
+      - targets: ['host.docker.internal:8080']
+        labels:
+          application: 'SpringLogging'
+
+# ----- Alternative for Linux (if you set network_mode: "host" in docker-compose) -----
+# Replace the static_configs section above with:
+# static_configs:
+#   - targets: ['localhost:8080']
+#     labels:
+#       application: 'spring-prometheus-demo'
