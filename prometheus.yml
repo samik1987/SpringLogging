@@ -1,6 +1,6 @@
 global:
-  scrape_interval: 15s
-  evaluation_interval: 15s
+  scrape_interval: 1s
+  evaluation_interval: 1s
 
 scrape_configs:
   - job_name: 'spring-boot-app'
@@ -10,9 +10,18 @@ scrape_configs:
     # On Linux, host.docker.internal may not work; instead run Prometheus container with network_mode: "host" (see docker-compose notes).
     metrics_path: '/actuator/prometheus'
     static_configs:
-      - targets: ['host.docker.internal:8080']
+      - targets: ['host.docker.internal:8080'] #localhost:8080
         labels:
           application: 'SpringLogging'
+
+rule_files:
+  - "alerts.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - 'localhost:9093'   # where alertmanager runs
 
 # ----- Alternative for Linux (if you set network_mode: "host" in docker-compose) -----
 # Replace the static_configs section above with:
