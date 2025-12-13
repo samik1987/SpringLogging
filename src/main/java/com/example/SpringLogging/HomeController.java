@@ -1,11 +1,15 @@
 package com.example.SpringLogging;
 
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.Timer;
 import io.micrometer.tracing.Tracer;
 import com.example.SpringLogging.services.UtilityService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Random;
 
 
 @RestController
@@ -19,10 +23,14 @@ public class HomeController {
     @Autowired
     private UtilityService utilityService;
 
+    @Autowired
+    MeterRegistry registry;
+
 
     @GetMapping("/home")
-    public String WelcomeHome()
-    {
+    public String WelcomeHome() throws InterruptedException {
+        Timer.Sample sample = Timer.start(registry);
+
         logger.info("My message from WebController trace id -{}", Math.random());
         logger.error("errorrrrrrrrrrrrrr....");
         // Get current traceId
@@ -33,6 +41,14 @@ public class HomeController {
 
 
         utilityService.MathCalculation();
+
+        Random random = new Random();
+        int randomSeconds = random.nextInt(2) + 1; // 1 to 5 seconds
+        System.out.println("Working for " + randomSeconds + " seconds...");
+        Thread.sleep(randomSeconds * 1000L);
+
+        sample.stop(registry.timer("welcomecontroller.processing.time"));
+
         return  "Welcome to Samik's Home";
     }
 
